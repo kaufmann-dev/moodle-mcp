@@ -9,7 +9,7 @@ import { MoodleError } from './moodle/errors.ts';
 
 const LIFETIME_MS = 60 * 60_000;
 const MAX_TICKETS = 100;
-const FAILED_LIST = '_nicht geladen.txt';
+const FAILED_LIST = '_not downloaded.txt';
 
 export interface DownloadFile {
 	/** Folders and file name inside the ZIP; only the name is used for a single file. */
@@ -107,7 +107,7 @@ export class Downloads {
 		response.setHeader('Referrer-Policy', 'no-referrer');
 		const ticket = this.#tickets.get(id);
 		if (!ticket || ticket.expires <= Date.now()) {
-			const text = 'Dieser Download-Link ist abgelaufen. Bitte in Claude einen neuen anfordern.\n';
+			const text = 'This download link has expired. Ask Claude for a new one.\n';
 			response.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }).end(text);
 			return;
 		}
@@ -130,7 +130,7 @@ export class Downloads {
 			if (response.headersSent) return void response.destroy();
 			if (!(error instanceof MoodleError)) console.error('Download failed:', error);
 			const reason = error instanceof MoodleError ? error.message : 'Unexpected error.';
-			const text = `Der Download ist fehlgeschlagen: ${reason}\n`;
+			const text = `The download failed: ${reason}\n`;
 			response.removeHeader('Content-Length');
 			response.writeHead(502, { 'Content-Type': 'text/plain; charset=utf-8' }).end(text);
 		}
@@ -165,7 +165,7 @@ export class Downloads {
 				yield { name, input, ...(modified ? { lastModified: new Date(modified * 1000) } : {}) };
 			}
 			if (failed.length) {
-				const text = `Diese Dateien konnte Moodle nicht liefern:\r\n\r\n${failed.join('\r\n')}\r\n`;
+				const text = `Moodle could not deliver these files:\r\n\r\n${failed.join('\r\n')}\r\n`;
 				yield { name: FAILED_LIST, input: text };
 			}
 		};

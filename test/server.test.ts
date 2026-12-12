@@ -133,7 +133,6 @@ test('an expired token is explained, with the link to renew it', async () => {
 		const message = await failure(name, {}, EXPIRED_TOKEN);
 		assert.match(message, /rejected the token/);
 		assert.match(message, /launch\.php\?service=moodle_mobile_app/);
-		assert.match(message, /RSS/);
 	}
 });
 
@@ -404,9 +403,9 @@ test('a course is downloaded as a ZIP with all types, and says what is missing',
 		'Statistik I/00 Allgemeines/Skript/7/index.html',
 		'Statistik I/00 Allgemeines/Hausübung/task.json',
 		'Statistik I/00 Allgemeines/Hausübung/long.txt',
-		'_nicht geladen.txt'
+		'_not downloaded.txt'
 	]);
-	assert.match(strFromU8(zip['_nicht geladen.txt']!), /Material\/data\/model\.bin: /);
+	assert.match(strFromU8(zip['_not downloaded.txt']!), /Material\/data\/model\.bin: /);
 	assert.equal(zip['Statistik I/00 Allgemeines/Hausübung/long.txt']!.length, 130_000);
 
 	const filtered = await data('download_files', { all_courses: true, extensions: ['.PNG', 'csv'] });
@@ -427,7 +426,7 @@ test('a link expires after an hour', async (context) => {
 	context.mock.timers.enable({ apis: ['Date'], now: Date.now() + 61 * 60_000 });
 	const response = await fetch(link.url);
 	assert.equal(response.status, 404);
-	assert.match(await response.text(), /abgelaufen/);
+	assert.match(await response.text(), /expired/);
 });
 
 test('the token stays out of results, logs and addresses', () => {

@@ -21,7 +21,7 @@ steps and replace the key in Claude.
 3. Right-click the link that opens the app and copy its address. It starts with
    `moodlemobile://token=`.
 
-Treat this link like a password. The RSS key under "Security keys" in Moodle does not work here.
+Treat this link like a password.
 
 ## Connect Claude
 
