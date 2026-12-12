@@ -83,6 +83,7 @@ export const getMessages = defineTool({
 				conversations.map(async (conversation) => ({
 					conversation_id: conversation.id,
 					with:
+						(conversation.type === 3 && 'the user (personal notes)') ||
 						conversation.name ||
 						conversation.members
 							.filter((member) => member.id !== userid)

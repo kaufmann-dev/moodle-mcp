@@ -5,9 +5,10 @@ import { readToken } from '../src/credential.ts';
 import { fileKind, htmlToMarkdown } from '../src/documents.ts';
 import { safeName, zipPaths } from '../src/downloads.ts';
 import { MoodleClient } from '../src/moodle/client.ts';
+import { plainName } from '../src/moodle/names.ts';
 import { assertReadFunction, READ_FUNCTIONS } from '../src/moodle/functions.ts';
 import { Clock } from '../src/time.ts';
-import { questionHtml } from '../src/tools/work.ts';
+import { questionText } from '../src/tools/work.ts';
 import { TOKEN } from './fake-moodle.ts';
 
 test('the token is read from the copied link, a forced scheme, or as it is', () => {
@@ -105,16 +106,26 @@ test('HTML becomes readable Markdown', async () => {
 		await htmlToMarkdown('<iframe src="https://video.example/1"></iframe>'),
 		/\(https:\/\/video\.example\/1\)/
 	);
-	const answers = await htmlToMarkdown(
-		questionHtml(
-			'<p>Q</p><input type="checkbox" checked="checked"><label>yes</label>' +
-				'<input type="checkbox"><label>no</label><input type="text" value="42">' +
-				'<select><option value="1">a</option><option selected="selected">b</option></select>' +
-				'<input type="hidden" value="secret"><i class="icon" title="Richtig"></i>'
-		)
+	const answers = await questionText(
+		'<p>Q</p><input type="checkbox" checked="checked"><label>yes</label>' +
+			'<input type="checkbox"><label>no</label><input type="text" value="42">' +
+			'<select><option value="1">a</option><option selected="selected">b</option></select>' +
+			'<input type="hidden" value="secret"><i class="icon" title="Richtig"></i>'
 	);
-	assert.match(answers, /☒\s*yes\s*☐\s*no\s*【42】\s*【b】\s*\(Richtig\)/);
+	assert.match(answers, /- ☒ yes\n- ☐ no 【42】\s+【b】 \(Richtig\)/);
 	assert.doesNotMatch(answers, /secret/);
+});
+
+test('layout markup disappears and names are decoded', async () => {
+	assert.equal(
+		await htmlToMarkdown(
+			'<h3></h3><div style="text-align: center"><p style="text-align: center">Hallo <u>du</u></p></div>' +
+				'<p><br></p><p>Ende</p>'
+		),
+		'Hallo du\n\nEnde'
+	);
+	const parsed = JSON.parse('{"name":"R&amp;D &#39;26 ","intro":"<p>a &lt; b</p>"}', plainName);
+	assert.deepEqual(parsed, { name: "R&D '26", intro: '<p>a &lt; b</p>' });
 });
 
 test('names in a ZIP are safe and unique', () => {
@@ -122,7 +133,7 @@ test('names in a ZIP are safe and unique', () => {
 	assert.equal(safeName('..'), '_');
 	assert.equal(safeName('CON.txt'), '_CON.txt');
 	assert.equal(safeName('Übung\u0000 '), 'Übung');
-	assert.match(safeName(`${'x'.repeat(200)}.pdf`), /^x{76}\.pdf$/);
+	assert.match(safeName(`${'x'.repeat(200)}.pdf`), /^x{66}\.pdf$/);
 	const url = '';
 	assert.deepEqual(
 		zipPaths([

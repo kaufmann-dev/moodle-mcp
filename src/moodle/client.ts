@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { TtlCache } from '../cache.ts';
 import { assertReadFunction, type ReadFunction } from './functions.ts';
+import { plainName } from './names.ts';
 import { fromMoodle, MoodleError, TemporaryError, tokenRejected } from './errors.ts';
 import type { CourseSection, EnrolledCourse, SiteInfo } from './types.ts';
 
@@ -64,7 +65,7 @@ export class MoodleClient {
 		});
 		let result: unknown;
 		try {
-			result = JSON.parse(text);
+			result = JSON.parse(text, plainName);
 		} catch {
 			throw unreachable('it did not answer with data; the site may be down for maintenance');
 		}

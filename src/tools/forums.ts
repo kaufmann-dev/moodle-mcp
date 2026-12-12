@@ -157,7 +157,7 @@ export const readDiscussion = defineTool({
 				].join('\n\n');
 			})
 		);
-		const heading = `${posts.length} posts, ${discussionUrl(context, discussion_id)}`;
+		const heading = `Posts: ${posts.length}, ${discussionUrl(context, discussion_id)}`;
 		return longText(parts.join('\n\n'), offset, heading);
 	}
 });

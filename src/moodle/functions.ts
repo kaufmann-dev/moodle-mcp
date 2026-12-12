@@ -2,6 +2,10 @@
  * The only Moodle functions this server can call. Moodle declares every one as `type => read`, and
  * all belong to the service of the official app. Never add functions that change something
  * (`view_*`, `mark_*`, `save_*`, `submit_*`, `add_*`, `update_*`, `delete_*`, `send_*`, …).
+ *
+ * Two of them can still leave a trace, as in the official app: `mod_assign_get_submission_status`
+ * may create an empty record with the status "new" (shown as "No submission", as without one), and
+ * `mod_forum_get_discussion_posts` may mark posts as read.
  */
 export const READ_FUNCTIONS = [
 	'core_webservice_get_site_info',

@@ -22,6 +22,16 @@ import {
 	type Context
 } from './shared.ts';
 
+/** Areas of `core_course_get_updates_since` that only hold what the user did. */
+const OWN_ACTIVITY = new Set([
+	'answers',
+	'attempts',
+	'attemptsfinished',
+	'attemptsunfinished',
+	'completion',
+	'submissions'
+]);
+
 const COMPLETION = ['not done', 'done', 'done, passed', 'done, failed'];
 
 export const listCourses = defineTool({
@@ -227,8 +237,7 @@ export const listChanges = defineTool({
 				);
 				return updates.instances.flatMap(({ contextlevel, id, updates: areas }) => {
 					const module = contextlevel === 'module' && modules.get(id);
-					// The user's own completion is not news.
-					const changed = areas.filter((area) => area.name !== 'completion');
+					const changed = areas.filter((area) => !OWN_ACTIVITY.has(area.name));
 					if (!module || !changed.length) return [];
 					const time = Math.max(...changed.map((area) => area.timeupdated ?? 0));
 					return [

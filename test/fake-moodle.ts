@@ -157,7 +157,7 @@ export class FakeMoodle {
 			...more
 		});
 		const modules = [
-			module(1, 'resource', 'Folien: Einheit 1', {
+			module(1, 'resource', 'Folien: Einheit 1 &amp; 2', {
 				description: '<p>Die <b>Folien</b> zur Übung</p>',
 				completion: 1,
 				completiondata: { state: 1 },
@@ -272,7 +272,7 @@ export class FakeMoodle {
 						id: 1,
 						updates: [{ name: 'contentfiles', timeupdated: now - DAY, itemids: [5] }]
 					},
-					{ contextlevel: 'module', id: 2, updates: [{ name: 'completion', timeupdated: now }] }
+					{ contextlevel: 'module', id: 4, updates: [{ name: 'submissions', itemids: [1] }] }
 				],
 				warnings: []
 			}),
@@ -438,9 +438,12 @@ export class FakeMoodle {
 						mark: '1.00',
 						maxmark: 1,
 						html:
+							'<div class="que"><div class="info"><h3>Frage 1</h3></div><div class="content">' +
 							'<div class="qtext"><p>Was ist der Median?</p></div><div class="answer">' +
-							'<div class="r0"><input type="radio" name="a" value="0" checked="checked" /><div>Mitte</div></div>' +
-							'<div class="r1"><input type="radio" name="a" value="1" /><div>Summe</div></div></div>'
+							'<div class="r0"><input type="radio" name="a" value="0" checked="checked" /><div><span>a. </span><div><p>Mitte</p></div></div>' +
+							'<i class="icon" title="Richtig"></i></div>' +
+							'<div class="r1"><input type="radio" name="a" value="1" /><div><span>b. </span><div><p>Summe</p></div></div></div>' +
+							'</div></div></div>'
 					}
 				]
 			}),

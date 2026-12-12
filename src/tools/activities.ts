@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { documentToMarkdown, htmlToMarkdown } from '../documents.ts';
 import { MoodleError } from '../moodle/errors.ts';
+import { plainName } from '../moodle/names.ts';
 import type { CourseModule, MoodleFile } from '../moodle/types.ts';
 import { latestDiscussions, forumsOf } from './forums.ts';
 import {
@@ -54,7 +55,7 @@ const book: Reader = async ({ moodle }, { module }) => {
 	const contents = module?.contents ?? [];
 	const structure = contents.find((content) => content.type === 'content')?.content;
 	if (!structure) throw missing();
-	const chapters = (JSON.parse(structure) as Chapter[]).flatMap((chapter) => [
+	const chapters = (JSON.parse(structure, plainName) as Chapter[]).flatMap((chapter) => [
 		chapter,
 		...chapter.subitems
 	]);

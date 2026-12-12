@@ -192,7 +192,7 @@ test('courses: current by default, with the outline, search and changes', async 
 	assert.equal((await data('list_courses', { include_past: true })).courses.length, 2);
 
 	const outline = await text('get_course', { course_id: 100 });
-	assert.match(outline, /\*\*Folien: Einheit 1\*\* \(resource, cmid 1, done\)/);
+	assert.match(outline, /\*\*Folien: Einheit 1 & 2\*\* \(resource, cmid 1, done\)/);
 	assert.match(outline, /- Übung 1\.pdf \(1 KB\): http.*\/%C3%9Cbung%201\.pdf\n/);
 	assert.match(outline, /Raum 1\.01/);
 	assert.match(outline, /https:\/\/video\.example\/1/);
@@ -315,7 +315,10 @@ test('calendar, work, grades, forums and messages', async () => {
 	assert.equal(quizzes[0].best_grade, 8.5);
 	assert.equal(quizzes[0].attempts[0].attempt_id, 900);
 	const review = await text('get_quiz_attempt', { attempt_id: 900 });
-	assert.match(review, /Richtig, 1\.00 of 1 marks[\s\S]*☒\s*Mitte[\s\S]*☐\s*Summe/);
+	assert.match(
+		review,
+		/Richtig, 1\.00 of 1 marks\)\n\nWas ist der Median\?\n- ☒ a\. Mitte \(Richtig\)\n- ☐ b\. Summe$/
+	);
 
 	assert.deepEqual(
 		(await data('get_grades')).courses.map((course: { grade: string }) => course.grade),
@@ -391,7 +394,7 @@ test('a course is downloaded as a ZIP with all types, and says what is missing',
 	const zip = unzipSync(new Uint8Array(await response.arrayBuffer()));
 	moodle.files.set('/2/mod_folder/content/1/data/model.bin', gone);
 	assert.deepEqual(Object.keys(zip), [
-		'Statistik I/00 Allgemeines/Folien Einheit 1/Übung 1.pdf',
+		'Statistik I/00 Allgemeines/Übung 1.pdf',
 		'Statistik I/00 Allgemeines/Material/data/results.csv',
 		'Statistik I/00 Allgemeines/Material/data/pic.png',
 		'Statistik I/00 Allgemeines/Skript/7/index.html',

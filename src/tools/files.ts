@@ -191,7 +191,9 @@ async function courseFiles({ moodle }: Context, course: EnrolledCourse) {
 				...(module.contents ?? []).filter((content) => content.type === 'file'),
 				...(attachments.get(module.id) ?? [])
 			].filter((file) => moodle.isFile(file.fileurl));
-			return files.map((file) => fileEntry([course.fullname, folder, module.name], file));
+			// A file activity with its one file needs no folder of its own.
+			const own = module.modname === 'resource' && files.length === 1 ? [] : [module.name];
+			return files.map((file) => fileEntry([course.fullname, folder, ...own], file));
 		})
 	);
 }

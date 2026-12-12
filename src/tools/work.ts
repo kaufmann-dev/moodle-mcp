@@ -214,22 +214,37 @@ const attribute = (tag: string, name: string) =>
 
 /** Form fields and icons carry the answers and their marking, so they are written out as text. */
 export function questionHtml(html: string): string {
-	return html
-		.replace(/<div class="questionflag[^>]*>[\s\S]*?<\/div>/gi, '')
-		.replace(/<select\b[^>]*>([\s\S]*?)<\/select>/gi, (_, options: string) => {
-			const selected = options.match(/<option\b[^>]*\sselected\b[^>]*>([\s\S]*?)<\/option>/i);
-			return ` 【${selected?.[1] ?? ''}】 `;
-		})
-		.replace(/<input\b[^>]*>/gi, (tag) => {
-			const type = attribute(tag, 'type').toLowerCase() || 'text';
-			if (type === 'radio' || type === 'checkbox') return /\schecked\b/i.test(tag) ? ' ☒ ' : ' ☐ ';
-			if (type === 'text' || type === 'number') return ` 【${attribute(tag, 'value')}】 `;
-			return '';
-		})
-		.replace(/<i\b[^>]*>(?=\s*<\/i>)/gi, (tag) => {
-			const label = attribute(tag, 'title') || attribute(tag, 'aria-label');
-			return label ? ` (${label}) ${tag}` : tag;
-		});
+	return (
+		html
+			// The box next to the question repeats its number, state and marks.
+			.replace(/^[\s\S]*?(?=<div class="content">)/, '')
+			.replace(/<div class="questionflag[^>]*>[\s\S]*?<\/div>/gi, '')
+			.replace(/<select\b[^>]*>([\s\S]*?)<\/select>/gi, (_, options: string) => {
+				const selected = options.match(/<option\b[^>]*\sselected\b[^>]*>([\s\S]*?)<\/option>/i);
+				return ` 【${selected?.[1] ?? ''}】 `;
+			})
+			.replace(/<input\b[^>]*>/gi, (tag) => {
+				const type = attribute(tag, 'type').toLowerCase() || 'text';
+				if (type === 'radio' || type === 'checkbox')
+					return /\schecked\b/i.test(tag) ? ' ☒ ' : ' ☐ ';
+				if (type === 'text' || type === 'number') return ` 【${attribute(tag, 'value')}】 `;
+				return '';
+			})
+			.replace(/<i\b[^>]*>(?=\s*<\/i>)/gi, (tag) => {
+				const label = attribute(tag, 'title') || attribute(tag, 'aria-label');
+				return label ? `⟨${label}⟩${tag}` : tag;
+			})
+	);
+}
+
+/** A question with each option, its text and its marking on one line. */
+export async function questionText(html: string): Promise<string> {
+	return (await htmlToMarkdown(questionHtml(html)))
+		.replace(
+			/\s*([☐☒])\s*(?:(\w{1,4}\.)\s+)?/g,
+			(_, box: string, number?: string) => `\n- ${box} ${number ? `${number} ` : ''}`
+		)
+		.replace(/\s*⟨([^⟩]*)⟩/g, ' ($1)');
 }
 
 export const getQuizAttempt = defineTool({
@@ -257,7 +272,7 @@ export const getQuizAttempt = defineTool({
 				const state = [question.status, marks].filter(Boolean).join(', ');
 				return [
 					`## Question ${question.questionnumber ?? question.slot}${state ? ` (${state})` : ''}`,
-					await htmlToMarkdown(questionHtml(question.html))
+					await questionText(question.html)
 				].join('\n\n');
 			})
 		);

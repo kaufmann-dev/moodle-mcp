@@ -230,6 +230,8 @@ export interface Notification {
 
 export interface Conversation {
 	id: number;
+	/** 1 between two people, 2 a group, 3 notes to oneself */
+	type: number;
 	name?: string | null;
 	unreadcount: number | null;
 	members: { id: number; fullname: string }[];

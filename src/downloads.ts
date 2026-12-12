@@ -27,10 +27,12 @@ interface Ticket {
 }
 
 const RESERVED = /^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/i;
-const MAX_NAME = 80;
+/** Windows refuses to unpack paths over 260 characters, including the folder they end up in. */
+const MAX_NAME = 70;
+const MAX_FOLDER = 45;
 
 /** A name every system accepts, Windows being the strictest. */
-export function safeName(name: string): string {
+export function safeName(name: string, max = MAX_NAME): string {
 	const clean = (text: string) =>
 		text
 			.replace(/\s+/g, ' ')
@@ -38,11 +40,11 @@ export function safeName(name: string): string {
 			.trim();
 	let safe = clean(name.normalize('NFC').replace(/[<>:"/\\|?*\p{Cc}\p{Cf}]/gu, ' '));
 	if (RESERVED.test(safe)) safe = `_${safe}`;
-	if (safe.length > MAX_NAME) {
+	if (safe.length > max) {
 		const extension = safe.match(/\.[a-z0-9]{1,8}$/i)?.[0] ?? '';
 		// toWellFormed replaces half of a character that was cut in two.
 		const stem = safe
-			.slice(0, MAX_NAME - extension.length)
+			.slice(0, max - extension.length)
 			.toWellFormed()
 			.replace(/\uFFFD$/, '');
 		safe = clean(stem) + extension;
@@ -54,7 +56,8 @@ export function safeName(name: string): string {
 export function zipPaths(files: DownloadFile[]): string[] {
 	const used = new Set([FAILED_LIST]);
 	return files.map(({ path }) => {
-		const full = path.map(safeName).join('/');
+		const folders = path.slice(0, -1).map((folder) => safeName(folder, MAX_FOLDER));
+		const full = [...folders, safeName(path.at(-1)!)].join('/');
 		const [, stem, extension] = full.match(/^(.*?)(\.[^./]*)?$/s)!;
 		let candidate = full;
 		for (let n = 2; used.has(candidate.toLowerCase()); n++) {

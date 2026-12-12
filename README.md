@@ -51,7 +51,8 @@ Then ask, for example, "What do I have to hand in this month?"
 
 - It cannot submit, post, change or delete anything.
 - Download links work for one hour, without signing in. A restart of the server ends them early.
-- Opening a forum thread can mark its posts as read in Moodle, as in a browser.
+- Two lookups can leave a trace, as in the Moodle app: opening a forum thread can mark its posts as
+  read, and checking assignments can create an empty entry that still shows as "No submission".
 - The server keeps tokens only in memory and never writes them to disk or logs.
 
 ## Run locally

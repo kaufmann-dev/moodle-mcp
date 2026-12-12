@@ -76,7 +76,12 @@ export function longText(text: string, offset = 0, heading = ''): CallToolResult
 
 /** One line of plain text from HTML, shortened visibly. */
 export async function excerpt(html: string | null | undefined, length = 300): Promise<string> {
-	const text = (await htmlToMarkdown(html)).replace(/\s+/g, ' ');
+	const text = (await htmlToMarkdown(html))
+		.replace(/!\[[^\]]*\]\([^)]*\)/g, '')
+		.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+		.replace(/^#{1,6} /gm, '')
+		.replace(/\s+/g, ' ')
+		.trim();
 	return text.length > length ? `${text.slice(0, length).trimEnd()} …` : text;
 }
 

@@ -74,6 +74,11 @@ async function toMarkdown(content: Buffer, fileType: SupportedFileType): Promise
 			.replace(/^---\n[\s\S]*?\n---\n+/, '')
 			.replace(/^(?:---\s*\n)+/, '')
 			.replace(/^(#{1,6} .*?) \{#[^}\n]*\}$/gm, '$1')
+			// Layout that Markdown has no words for, and what is left of empty headings and lines.
+			.replace(/<div style="text-align: [a-z]+">\n*|\n*<\/div>|<\/?u>|<a id="[^"]*"><\/a>/g, '')
+			.replace(/(!\[[^\]\n]*\]\([^)\s]*\))\{[^}\n]*\}/g, '$1')
+			.replace(/^[ \t]*(?:#{1,6}|\\)[ \t]*$/gm, '')
+			.replace(/\n{3,}/g, '\n\n')
 			// Formulas such as \(x^2\) come out with doubled backslashes.
 			.replace(/\\\\(?=[()[\]a-zA-Z])/g, '\\')
 			.replaceAll('\u00a0', ' ')
