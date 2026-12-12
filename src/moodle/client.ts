@@ -3,7 +3,7 @@ import { TtlCache } from '../cache.ts';
 import { assertReadFunction, type ReadFunction } from './functions.ts';
 import { plainName } from './names.ts';
 import { fromMoodle, MoodleError, TemporaryError, tokenRejected } from './errors.ts';
-import type { CourseSection, EnrolledCourse, SiteInfo } from './types.ts';
+import type { Assignment, CourseSection, EnrolledCourse, MoodleFile, SiteInfo } from './types.ts';
 
 const TIMEOUT_MS = 20_000;
 const MAX_PARALLEL = 6;
@@ -145,6 +145,24 @@ export class MoodleClient {
 		return this.#cached(`contents:${courseId}`, () =>
 			this.call<CourseSection[]>('core_course_get_contents', { courseid: courseId })
 		);
+	}
+
+	/** Files attached to the assignments of a course, by cmid; `contents` leaves them out. */
+	attachments(courseId: number): Promise<Map<number, MoodleFile[]>> {
+		return this.#cached(`attachments:${courseId}`, async () => {
+			const { courses } = await this.call<{ courses: { assignments: Assignment[] }[] }>(
+				'mod_assign_get_assignments',
+				{ courseids: [courseId] }
+			);
+			return new Map(
+				courses
+					.flatMap((course) => course.assignments)
+					.map((item) => [
+						item.cmid,
+						[...(item.introattachments ?? []), ...(item.activityattachments ?? [])]
+					])
+			);
+		});
 	}
 
 	/** The user's groups; their calendar events are only returned when asked for by ID. */

@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { htmlToMarkdown } from '../documents.ts';
 import { MoodleError } from '../moodle/errors.ts';
-import type { CourseModule } from '../moodle/types.ts';
+import type { CourseModule, MoodleFile } from '../moodle/types.ts';
 import {
 	courseId,
 	courseStatus,
@@ -66,7 +66,11 @@ export const listCourses = defineTool({
 	}
 });
 
-async function moduleLines({ clock }: Context, module: CourseModule): Promise<string> {
+async function moduleLines(
+	{ clock }: Context,
+	module: CourseModule,
+	attachments: MoodleFile[] = []
+): Promise<string> {
 	const label = module.modname === 'label';
 	const notes = [
 		label ? 'text' : module.modname,
@@ -84,7 +88,7 @@ async function moduleLines({ clock }: Context, module: CourseModule): Promise<st
 			? [`Restricted: ${(await excerpt(module.availabilityinfo)) || 'not available yet'}`]
 			: []),
 		...(description ? [description] : []),
-		...visibleFiles(module).map(fileLine)
+		...[...visibleFiles(module), ...attachments].map(fileLine)
 	];
 	return lines.join('\n').replace(/\n(?=.)/g, '\n  ');
 }
@@ -103,7 +107,11 @@ export const getCourse = defineTool({
 	}),
 	async run(context, { course_id, from_section, only_section }) {
 		const { moodle } = context;
-		const [contents, courses] = await Promise.all([moodle.contents(course_id), moodle.courses()]);
+		const [contents, attachments, courses] = await Promise.all([
+			moodle.contents(course_id),
+			moodle.attachments(course_id),
+			moodle.courses()
+		]);
 		const all = orderSections(contents).map((item, index) => ({ ...item, index }));
 		const sections = all.filter((item) =>
 			only_section === undefined ? item.index >= from_section : item.index === only_section
@@ -123,7 +131,9 @@ export const getCourse = defineTool({
 			const summary = await htmlToMarkdown(section.summary);
 			if (summary) parts.push(summary);
 			if (modules.length) {
-				const lines = await Promise.all(modules.map((module) => moduleLines(context, module)));
+				const lines = await Promise.all(
+					modules.map((module) => moduleLines(context, module, attachments.get(module.id)))
+				);
 				parts.push(lines.join('\n'));
 			}
 			const block = `\n\n${parts.join('\n\n')}`;
@@ -149,7 +159,7 @@ export const searchMaterials = defineTool({
 	title: 'Search course materials',
 	description:
 		'Finds activities and files whose title, description, section or file name contains all words of ' +
-		'the query. It does not search inside files: open likely hits with read_file or open_activity.',
+		'the query, including files attached to assignments. It does not search inside files or pages: open likely hits with read_file or open_activity.',
 	input: z.object({
 		query: z.string().trim().min(2).describe('Words to look for; case and accents do not matter'),
 		course_id: optionalCourse
@@ -167,10 +177,14 @@ export const searchMaterials = defineTool({
 			(course) => course.fullname,
 			async (course) => {
 				const hits = [];
-				for (const { title, modules } of orderSections(await moodle.contents(course.id))) {
+				const [contents, attachments] = await Promise.all([
+					moodle.contents(course.id),
+					moodle.attachments(course.id)
+				]);
+				for (const { title, modules } of orderSections(contents)) {
 					for (const module of modules) {
 						const description = await htmlToMarkdown(module.description);
-						const files = visibleFiles(module);
+						const files = [...visibleFiles(module), ...(attachments.get(module.id) ?? [])];
 						const about = `${title}\n${module.name}\n${description}`;
 						const named = files.filter((file) => matches(`${about}\n${file.filename}`));
 						if (!matches(about) && !named.length) continue;

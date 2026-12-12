@@ -207,6 +207,10 @@ test('courses: current by default, with the outline, search and changes', async 
 		[1]
 	);
 	assert.equal(found.hits[0].files[0].name, 'Übung 1.pdf');
+	// Files attached to an assignment are missing from Moodle's course contents.
+	const attached = await data('search_materials', { query: 'task.json' });
+	assert.equal(attached.hits[0].cmid, 4);
+	assert.match(outline, /\*\*Hausübung\*\*[^*]*- task\.json/);
 
 	const changes = await data('list_changes', { since: '2026-01-01' });
 	assert.deepEqual(

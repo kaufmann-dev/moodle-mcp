@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { documentToMarkdown, fileKind, imageToJpeg, renderPdf } from '../documents.ts';
 import type { DownloadFile } from '../downloads.ts';
 import { MoodleError } from '../moodle/errors.ts';
-import type { Assignment, EnrolledCourse, MoodleFile } from '../moodle/types.ts';
+import type { EnrolledCourse, MoodleFile } from '../moodle/types.ts';
 import {
 	defineTool,
 	fileSize,
@@ -170,20 +170,10 @@ const fileEntry = (path: string[], file: MoodleFile) => {
 
 /** All files of a course: from files, folders, pages and books, and from assignment descriptions. */
 async function courseFiles({ moodle }: Context, course: EnrolledCourse) {
-	const [contents, assignments] = await Promise.all([
+	const [contents, attachments] = await Promise.all([
 		moodle.contents(course.id),
-		moodle.call<{ courses: { assignments: Assignment[] }[] }>('mod_assign_get_assignments', {
-			courseids: [course.id]
-		})
+		moodle.attachments(course.id)
 	]);
-	const attachments = new Map(
-		assignments.courses
-			.flatMap((entry) => entry.assignments)
-			.map((item) => [
-				item.cmid,
-				[...(item.introattachments ?? []), ...(item.activityattachments ?? [])]
-			])
-	);
 	return orderSections(contents).flatMap(({ title, modules }, index) =>
 		modules.flatMap((module) => {
 			const folder = `${String(index).padStart(2, '0')} ${title.replaceAll(' / ', ' - ')}`;
