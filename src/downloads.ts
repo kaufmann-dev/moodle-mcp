@@ -107,7 +107,7 @@ export class Downloads {
 		response.setHeader('Referrer-Policy', 'no-referrer');
 		const ticket = this.#tickets.get(id);
 		if (!ticket || ticket.expires <= Date.now()) {
-			const text = 'This download link has expired. Ask Claude for a new one.\n';
+			const text = 'This download link has expired. Ask your assistant for a new one.\n';
 			response.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }).end(text);
 			return;
 		}

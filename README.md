@@ -1,15 +1,15 @@
 # Moodle MCP
 
-[Get your token](#get-your-token) · [Connect Claude](#connect-claude) · [What it can do](#what-it-can-do) ·
+[Get your token](#get-your-token) · [Connect an app](#connect-an-app) · [What it can do](#what-it-can-do) ·
 [Run locally](#run-locally) · [Coolify Deployment](#coolify-deployment)
 
-A hosted, read-only MCP server for one Moodle site. Students connect Claude to it and ask about
-courses, files, deadlines, grades and forums, with nothing to install.
+A hosted, read-only MCP server for one Moodle site. Students connect their AI assistant to it and
+ask about courses, files, deadlines, grades and forums, with nothing to install.
 
 ## Get your token
 
 Moodle issues the token its mobile app uses. It usually expires after 12 weeks; then repeat these
-steps and replace the key in Claude.
+steps and replace the token in your app.
 
 1. Sign in to Moodle in a browser.
 2. Open this address, with your Moodle address in front:
@@ -23,16 +23,26 @@ steps and replace the key in Claude.
 
 Treat this link like a password.
 
-## Connect Claude
+## Connect an app
 
-**Claude on the web, desktop and phone:** open Customize → Connectors → Add custom connector, enter
-`<ORIGIN>/mcp`, choose "API key" sent as "Authorization: Bearer", and paste the copied link. A
-connector added once is available in all Claude apps.
+Works with any AI app that supports remote MCP servers (Streamable HTTP) and can send a bearer token:
+
+- **URL:** `<ORIGIN>/mcp`
+- **Header:** `Authorization: Bearer <copied link>`
+
+**Claude (web, desktop and phone):** open Customize → Connectors → Add custom connector, enter the
+URL, choose "API key" sent as "Authorization: Bearer", and paste the copied link.
 
 **Claude Code:**
 
 ```sh
 claude mcp add -s user --transport http moodle <ORIGIN>/mcp --header "Authorization: Bearer <copied link>"
+```
+
+**Codex**, with the copied link in the environment variable `MOODLE_TOKEN`:
+
+```sh
+codex mcp add moodle --url <ORIGIN>/mcp --bearer-token-env-var MOODLE_TOKEN
 ```
 
 Then ask, for example, "What do I have to hand in this month?"

@@ -22,8 +22,8 @@ export function tokenRejected(moodleUrl: string): MoodleError {
 		'Moodle rejected the token: it is wrong, expired or was reset.',
 		'Guide the user through renewing it: (1) sign in to Moodle in a browser; (2) open ' +
 			`${launchUrl(moodleUrl)} ; (3) right-click the link that launches the app, copy its address ` +
-			'(moodlemobile://token=…); (4) replace the API key of this connector in the Claude settings ' +
-			'with the copied link. They must not paste it into the chat.',
+			'(moodlemobile://token=…); (4) replace the API key or bearer token of this connector in the ' +
+			'settings of the app with the copied link. They must not paste it into the chat.',
 		'invalidtoken'
 	);
 }
