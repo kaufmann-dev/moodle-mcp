@@ -30,21 +30,6 @@ Works with any AI app that supports remote MCP servers (Streamable HTTP) and can
 - **URL:** `<ORIGIN>/mcp`
 - **Header:** `Authorization: Bearer <copied link>`
 
-**Claude (web, desktop and phone):** open Customize → Connectors → Add custom connector, enter the
-URL, choose "API key" sent as "Authorization: Bearer", and paste the copied link.
-
-**Claude Code:**
-
-```sh
-claude mcp add -s user --transport http moodle <ORIGIN>/mcp --header "Authorization: Bearer <copied link>"
-```
-
-**Codex**, with the copied link in the environment variable `MOODLE_TOKEN`:
-
-```sh
-codex mcp add moodle --url <ORIGIN>/mcp --bearer-token-env-var MOODLE_TOKEN
-```
-
 Then ask, for example, "What do I have to hand in this month?"
 
 ## What it can do
